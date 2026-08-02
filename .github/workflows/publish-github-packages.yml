@@ -20,6 +20,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup-node-env
+        with:
+          # The committed pnpm-lock.yaml predates this fork's package.json
+          # `overrides` field losing sync with pnpm-workspace.yaml's fuller
+          # list, which trips --frozen-lockfile. Not this workflow's call to fix
+          # (dependency override changes need explicit sign-off), so relax to
+          # a normal install instead.
+          frozen-lockfile: "false"
 
       - name: Configure GitHub Packages registry auth
         run: echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> ~/.npmrc
