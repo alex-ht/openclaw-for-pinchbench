@@ -34,6 +34,6 @@
     }
   },
   "dependencies": {
-    "openclaw": "workspace:*"
+    "@alex-ht/openclaw": "workspace:*"
   }
 }

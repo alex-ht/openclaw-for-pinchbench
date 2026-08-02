@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@openclaw/plugin-sdk": "workspace:*",
-    "openclaw": "workspace:*"
+    "@alex-ht/openclaw": "workspace:*"
   },
   "openclaw": {
     "extensions": [

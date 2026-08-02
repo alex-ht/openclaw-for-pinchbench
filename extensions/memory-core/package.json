@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@openclaw/plugin-sdk": "workspace:*",
-    "openclaw": "workspace:*"
+    "@alex-ht/openclaw": "workspace:*"
   },
   "peerDependencies": {
     "openclaw": ">=2026.5.28"
