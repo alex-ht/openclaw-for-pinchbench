@@ -1,3 +1,4 @@
+import { isAbsolute } from "node:path";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import type { Model } from "../../llm/types.js";
@@ -324,6 +325,21 @@ describe("createAgentSession tool defaults", () => {
     });
 
     expect(events).toEqual(["lock:start", "lock:end"]);
+  });
+
+  it("resolves a relative cwd to an absolute path", async () => {
+    const { session } = await createAgentSession({
+      model: testModel,
+      cwd: ".",
+      resourceLoader: createEmptyResourceLoader(),
+      sessionManager: SessionManager.inMemory(),
+      settingsManager: SettingsManager.inMemory(),
+      modelRegistry: ModelRegistry.inMemory(AuthStorage.inMemory()),
+    });
+
+    const resolvedCwd = (session as unknown as { cwd: string }).cwd;
+    expect(isAbsolute(resolvedCwd)).toBe(true);
+    expect(resolvedCwd).toBe(process.cwd());
   });
 
   it("suggests exec and the skill file for an unknown tool call matching a loaded skill", async () => {

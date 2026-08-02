@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { clampThinkingLevel } from "../../llm/model-utils.js";
 import { streamSimple } from "../../llm/stream.js";
 import type { Message, Model } from "../../llm/types.js";
+import { resolveUserPath } from "../../utils.js";
 import { getAgentDir } from "../config.js";
 import { Agent, type AgentMessage, type ThinkingLevel } from "../runtime/index.js";
 import { AgentSession, type AgentSessionWriteLockRunner } from "./agent-session.js";
@@ -201,7 +202,7 @@ function getAttributionHeaders(
 export async function createAgentSession(
   options: CreateAgentSessionOptions = {},
 ): Promise<CreateAgentSessionResult> {
-  const cwd = options.cwd ?? options.sessionManager?.getCwd() ?? process.cwd();
+  const cwd = resolveUserPath(options.cwd ?? options.sessionManager?.getCwd() ?? process.cwd());
   const agentDir = options.agentDir ?? getDefaultAgentDir();
   let resourceLoader = options.resourceLoader;
 

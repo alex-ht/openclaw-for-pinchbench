@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { Model } from "../../llm/types.js";
+import { resolveUserPath } from "../../utils.js";
 import { getAgentDir } from "../config.js";
 import type { ThinkingLevel } from "../runtime/index.js";
 import { AuthStorage } from "./auth-storage.js";
@@ -140,7 +141,7 @@ function applyExtensionFlagValues(
 export async function createAgentSessionServices(
   options: CreateAgentSessionServicesOptions,
 ): Promise<AgentSessionServices> {
-  const cwd = options.cwd;
+  const cwd = resolveUserPath(options.cwd);
   const agentDir = options.agentDir ?? getAgentDir();
   const authStorage = options.authStorage ?? AuthStorage.create(join(agentDir, "auth.json"));
   const settingsManager = options.settingsManager ?? SettingsManager.create(cwd, agentDir);
