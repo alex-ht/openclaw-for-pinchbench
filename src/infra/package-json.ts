@@ -6,6 +6,7 @@ type PackageJson = {
   name?: unknown;
   packageManager?: unknown;
   version?: unknown;
+  bin?: unknown;
 };
 
 export async function readPackageJson(root: string): Promise<PackageJson | null> {
@@ -25,4 +26,14 @@ export async function readPackageName(root: string): Promise<string | null> {
 
 export async function readPackageManagerSpec(root: string): Promise<string | null> {
   return normalizeString((await readPackageJson(root))?.packageManager);
+}
+
+/**
+ * True when the package.json declares a `bin.openclaw` entry. A renamed or
+ * rescoped fork still ships that entry, unlike `name`, so this is the
+ * identity check that survives a package rename.
+ */
+export function hasOpenClawBin(pkg: PackageJson | null): boolean {
+  const bin = pkg?.bin;
+  return typeof bin === "object" && bin !== null && "openclaw" in bin;
 }

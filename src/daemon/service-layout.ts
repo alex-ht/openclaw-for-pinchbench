@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathExists } from "../infra/fs-safe.js";
-import { readPackageName, readPackageVersion } from "../infra/package-json.js";
+import { hasOpenClawBin, readPackageJson, readPackageVersion } from "../infra/package-json.js";
 import type { GatewayServiceCommandConfig } from "./service-types.js";
 
 export type GatewayServiceLayoutSummary = {
@@ -83,8 +83,8 @@ async function resolveOpenClawPackageRoot(entrypoint: string): Promise<string | 
   for (let depth = 0; depth < 8; depth += 1) {
     const packageJson = path.join(current, "package.json");
     if (await pathExists(packageJson)) {
-      const name = await readPackageName(current);
-      if (name === "openclaw") {
+      const pkg = await readPackageJson(current);
+      if (pkg?.name === "openclaw" || hasOpenClawBin(pkg)) {
         return current;
       }
     }

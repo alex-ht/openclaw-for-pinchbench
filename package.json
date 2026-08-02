@@ -1,6 +1,6 @@
 {
   "name": "@alex-ht/openclaw",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Multi-channel AI gateway with extensible messaging integrations",
   "keywords": [],
   "homepage": "https://github.com/alex-ht/openclaw-for-pinchbench#readme",

@@ -117,8 +117,11 @@ export async function resolveControlUiDistIndexPath(
       if (controlUiFsRuntime.existsSync(pkgJsonPath)) {
         try {
           const raw = controlUiFsRuntime.readFileSync(pkgJsonPath, "utf-8");
-          const parsed = JSON.parse(raw) as { name?: unknown };
-          if (parsed.name === "openclaw") {
+          const parsed = JSON.parse(raw) as { name?: unknown; bin?: unknown };
+          const isOpenClawPackage =
+            parsed.name === "openclaw" ||
+            (typeof parsed.bin === "object" && parsed.bin !== null && "openclaw" in parsed.bin);
+          if (isOpenClawPackage) {
             return controlUiFsRuntime.existsSync(indexPath) ? indexPath : null;
           }
           // Stop at the first package boundary to avoid resolving through unrelated ancestors.

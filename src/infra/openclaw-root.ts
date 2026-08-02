@@ -3,49 +3,61 @@ import { fileURLToPath } from "node:url";
 import { openClawRootFs, openClawRootFsSync } from "./openclaw-root.fs.runtime.js";
 
 const CORE_PACKAGE_NAMES = new Set(["openclaw"]);
-const packageNameCache = new Map<string, string | null>();
+const packageMarkerCache = new Map<string, boolean>();
 const packageRootCache = new Map<string, string | null>();
 const argv1CandidateCache = new Map<string, string[]>();
 
-function parsePackageName(raw: string): string | null {
-  const parsed = JSON.parse(raw) as { name?: unknown };
-  return typeof parsed.name === "string" ? parsed.name : null;
+/**
+ * A renamed/scoped fork (e.g. published under a different npm scope) still
+ * ships the same `bin.openclaw` entry, so that's the identity check that
+ * survives a package name change. `name` stays as a fast-path for the
+ * unmodified upstream package.
+ */
+function isOpenClawPackageManifest(raw: string): boolean {
+  const parsed = JSON.parse(raw) as { name?: unknown; bin?: unknown };
+  if (typeof parsed.name === "string" && CORE_PACKAGE_NAMES.has(parsed.name)) {
+    return true;
+  }
+  return typeof parsed.bin === "object" && parsed.bin !== null && "openclaw" in parsed.bin;
 }
 
-async function readPackageName(dir: string): Promise<string | null> {
+async function readIsOpenClawPackage(dir: string): Promise<boolean> {
   const packageJsonPath = path.join(path.resolve(dir), "package.json");
-  if (packageNameCache.has(packageJsonPath)) {
-    return packageNameCache.get(packageJsonPath) ?? null;
+  if (packageMarkerCache.has(packageJsonPath)) {
+    return packageMarkerCache.get(packageJsonPath) ?? false;
   }
   try {
-    const name = parsePackageName(await openClawRootFs.readFile(packageJsonPath, "utf-8"));
-    packageNameCache.set(packageJsonPath, name);
-    return name;
+    const isMatch = isOpenClawPackageManifest(
+      await openClawRootFs.readFile(packageJsonPath, "utf-8"),
+    );
+    packageMarkerCache.set(packageJsonPath, isMatch);
+    return isMatch;
   } catch {
-    packageNameCache.set(packageJsonPath, null);
-    return null;
+    packageMarkerCache.set(packageJsonPath, false);
+    return false;
   }
 }
 
-function readPackageNameSync(dir: string): string | null {
+function readIsOpenClawPackageSync(dir: string): boolean {
   const packageJsonPath = path.join(path.resolve(dir), "package.json");
-  if (packageNameCache.has(packageJsonPath)) {
-    return packageNameCache.get(packageJsonPath) ?? null;
+  if (packageMarkerCache.has(packageJsonPath)) {
+    return packageMarkerCache.get(packageJsonPath) ?? false;
   }
   try {
-    const name = parsePackageName(openClawRootFsSync.readFileSync(packageJsonPath, "utf-8"));
-    packageNameCache.set(packageJsonPath, name);
-    return name;
+    const isMatch = isOpenClawPackageManifest(
+      openClawRootFsSync.readFileSync(packageJsonPath, "utf-8"),
+    );
+    packageMarkerCache.set(packageJsonPath, isMatch);
+    return isMatch;
   } catch {
-    packageNameCache.set(packageJsonPath, null);
-    return null;
+    packageMarkerCache.set(packageJsonPath, false);
+    return false;
   }
 }
 
 async function findPackageRoot(startDir: string, maxDepth = 12): Promise<string | null> {
   for (const current of iterAncestorDirs(startDir, maxDepth)) {
-    const name = await readPackageName(current);
-    if (name && CORE_PACKAGE_NAMES.has(name)) {
+    if (await readIsOpenClawPackage(current)) {
       return current;
     }
   }
@@ -54,8 +66,7 @@ async function findPackageRoot(startDir: string, maxDepth = 12): Promise<string 
 
 function findPackageRootSync(startDir: string, maxDepth = 12): string | null {
   for (const current of iterAncestorDirs(startDir, maxDepth)) {
-    const name = readPackageNameSync(current);
-    if (name && CORE_PACKAGE_NAMES.has(name)) {
+    if (readIsOpenClawPackageSync(current)) {
       return current;
     }
   }
@@ -190,7 +201,7 @@ function createPackageRootCacheKey(candidates: readonly string[]): string {
 
 export const testing = {
   clearOpenClawPackageRootCaches(): void {
-    packageNameCache.clear();
+    packageMarkerCache.clear();
     packageRootCache.clear();
     argv1CandidateCache.clear();
   },

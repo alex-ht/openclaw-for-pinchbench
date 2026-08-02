@@ -197,6 +197,17 @@ describe("resolveOpenClawPackageRoot", () => {
       },
     },
     {
+      name: "resolves package root via bin.openclaw when the package name is renamed",
+      setup: () => {
+        const pkgRoot = fx("renamed-scope");
+        setFile(
+          path.join(pkgRoot, "package.json"),
+          JSON.stringify({ name: "@alex-ht/openclaw", bin: { openclaw: "openclaw.mjs" } }),
+        );
+        return { opts: { cwd: pkgRoot }, expected: pkgRoot };
+      },
+    },
+    {
       name: "returns null for non-openclaw package roots",
       setup: () => {
         const pkgRoot = fx("not-openclaw");
